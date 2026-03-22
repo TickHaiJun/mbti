@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>灵魂星球 Soul Planet</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Noto+Serif+SC:wght@300;400;600;700&family=Cinzel+Decorative:wght@400;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --void: #03030e;
+            --deep: #07071f;
+            --mid: #0d0d35;
+            --p: #a78bfa;
+            --p2: #7c3aed;
+            --g: #34d399;
+            --g2: #059669;
+            --b: #60a5fa;
+            --b2: #2563eb;
+            --a: #fbbf24;
+            --a2: #d97706;
+            --star: #e0d8ff;
+            --txt: #ede8ff;
+            --glass: rgba(255, 255, 255, 0.045);
+            --glass-b: rgba(255, 255, 255, 0.09);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        html {
+            scroll-behavior: smooth
+        }
+
+        body {
+            font-family: 'Noto Serif SC', serif;
+            background: var(--void);
+            color: var(--txt);
+            overflow-x: hidden;
+            cursor: crosshair
+        }
+
+        #canvas-stars,
+        #canvas-meteors {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none
+        }
+
+        #canvas-meteors {
+            z-index: 1
+        }
+
+        .aurora {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 50vh;
+            z-index: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse 130% 60% at 20% 100%, rgba(99, 80, 220, .16) 0%, transparent 55%),
+                radial-gradient(ellipse 90% 50% at 80% 100%, rgba(16, 185, 129, .11) 0%, transparent 55%),
+                radial-gradient(ellipse 70% 45% at 50% 100%, rgba(96, 165, 250, .09) 0%, transparent 55%);
+            animation: aurora-drift 13s ease-in-out infinite alternate;
+        }
+
+        @keyframes aurora-drift {
+            0% {
+                opacity: .65;
+                transform: scaleX(1)
+            }
+
+            50% {
+                opacity: 1;
+                transform: scaleX(1.07) translateY(-6px)
+            }
+
+            100% {
+                opacity: .75;
+                transform: scaleX(.97) translateY(3px)
+            }
+        }
+
+        .nebula-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse 75% 45% at 12% 22%, rgba(120, 40, 240, .09) 0%, transparent 55%),
+                radial-gradient(ellipse 55% 38% at 88% 12%, rgba(30, 120, 220, .07) 0%, transparent 55%),
+                radial-gradient(ellipse 85% 55% at 50% 90%, rgba(90, 40, 190, .07) 0%, transparent 55%);
+        }
+
+        /* HERO */
+        #hero {
+            position: relative;
+            z-index: 2;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 2rem 1.5rem;
+            overflow: hidden;
+        }
+
+        .hero-eyebrow {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: clamp(.82rem, 2.4vw, 1.05rem);
+            letter-spacing: .38em;
+            color: rgba(167, 139, 250, .45);
+            margin-bottom: 1.8rem;
+            animation: fade-up .8s ease-out both;
+        }
+
+        .hero-title {
+            font-family: 'Cinzel Decorative', serif;
+            font-size: clamp(2.6rem, 8.5vw, 6.5rem);
+            font-weight: 700;
+            line-height: 1.05;
+            letter-spacing: .05em;
+            background: linear-gradient(160deg, #fff 0%, #c4b5fd 28%, #818cf8 52%, #38bdf8 78%, #c4b5fd 100%);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: title-shimmer 8s ease infinite, fade-up .9s .1s ease-out both;
+            filter: drop-shadow(0 0 40px rgba(139, 92, 246, .35));
+        }
+
+        @keyframes title-shimmer {
+
+            0%,
+            100% {
+                background-position: 0% 50%
+            }
+
+            50% {
+                background-position: 100% 50%
+            }
+        }
+
+        .hero-title-en {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-weight: 300;
+            font-size: clamp(1rem, 3.2vw, 1.9rem);
+            letter-spacing: .3em;
+            color: rgba(196, 181, 253, .5);
+            display: block;
+            margin-top: .4rem;
+            animation: fade-up .9s .15s ease-out both;
+        }
+
+        .hero-sub {
+            font-size: clamp(.86rem, 2.4vw, 1.08rem);
+            color: rgba(220, 210, 255, .55);
+            letter-spacing: .16em;
+            font-weight: 300;
+            margin: 1rem 0 3.5rem;
+            animation: fade-up 1s .22s ease-out both;
+        }
+
+        /* ORRERY */
+        .hero-orrery {
+            position: relative;
+            width: clamp(220px, 54vw, 320px);
+            height: clamp(220px, 54vw, 320px);
+            margin: 0 auto 3.5rem;
+            animation: fade-up 1s .15s ease-out both;
+        }
+
+        .orbit-ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 1px solid rgba(167, 139, 250, .16);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .orbit-ring.r1 {
+            width: 90%;
+            height: 90%;
+            animation: orbit-spin 22s linear infinite
+        }
+
+        .orbit-ring.r2 {
+            width: 114%;
+            height: 114%;
+            animation: orbit-spin 35s linear infinite reverse;
+            border-color: rgba(96, 165, 250, .1)
+        }
+
+        .orbit-ring.r3 {
+            width: 138%;
+            height: 138%;
+            animation: orbit-spin 50s linear infinite;
+            border-color: rgba(52, 211, 153, .07)
+        }
+
+        .orbit-dot {
+            position: absolute;
+            top: -3.5px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 50%
+        }
+
+        @keyframes orbit-spin {
+            from {
+                transform: translate(-50%, -50%) rotate(0)
+            }
+
+            to {
+                transform: translate(-50%, -50%) rotate(360deg)
+            }
+        }
+
+        .planet-core {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 56%;
+            height: 56%;
+            border-radius: 50%;
+            background: radial-gradient(circle at 33% 28%, #3b1c8c 0%, #1a0a50 40%, #07062a 70%, #030215 100%);
+            box-shadow: 0 0 55px rgba(139, 92, 246, .45), 0 0 110px rgba(139, 92, 246, .18), inset 0 0 40px rgba(100, 50, 200, .28);
+            animation: planet-breathe 5s ease-in-out infinite;
+            overflow: hidden;
+        }
+
+        .planet-core::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 30% 28%, rgba(200, 160, 255, .32) 0%, transparent 48%),
+                radial-gradient(circle at 68% 62%, rgba(80, 130, 255, .18) 0%, transparent 38%);
+        }
+
+        .planet-core::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: linear-gradient(135deg, transparent 42%, rgba(0, 0, 22, .55) 100%)
+        }
+
+        @keyframes planet-breathe {
+
+            0%,
+            100% {
+                box-shadow: 0 0 55px rgba(139, 92, 246, .45), 0 0 110px rgba(139, 92, 246, .18), inset 0 0 40px rgba(100, 50, 200, .28)
+            }
+
+            50% {
+                box-shadow: 0 0 75px rgba(139, 92, 246, .65), 0 0 150px rgba(139, 92, 246, .28), inset 0 0 60px rgba(120, 60, 240, .38)
+            }
+        }
+
+        @keyframes fade-up {
+            from {
+                opacity: 0;
+                transform: translateY(26px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        /* CTA */
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: .75rem;
+            padding: 1rem 3.2rem;
+            border-radius: 999px;
+            border: none;
+            cursor: pointer;
+            font-family: 'Noto Serif SC', serif;
+            font-size: 1rem;
+            font-weight: 600;
+            letter-spacing: .12em;
+            color: #fff;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, #6d28d9, #2563eb);
+            box-shadow: 0 0 0 1px rgba(167, 139, 250, .28), 0 0 42px rgba(109, 40, 217, .38), 0 8px 32px rgba(0, 0, 0, .42);
+            transition: all .3s ease-out;
+            animation: fade-up 1s .35s ease-out both;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, .14), transparent);
+            opacity: 0;
+            transition: opacity .3s
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 0 1px rgba(167, 139, 250, .5), 0 0 60px rgba(109, 40, 217, .55), 0 14px 42px rgba(0, 0, 0, .45)
+        }
+
+        .btn-primary:hover::before {
+            opacity: 1
+        }
+
+        .btn-primary .ico {
+            font-size: 1rem;
+            animation: ico-spin 4s linear infinite
+        }
+
+        @keyframes ico-spin {
+            from {
+                transform: rotate(0)
+            }
+
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        .scroll-hint {
+            margin-top: 2.8rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: .5rem;
+            color: rgba(167, 139, 250, .3);
+            font-size: .68rem;
+            letter-spacing: .2em;
+            animation: fade-up 1s .5s ease-out both
+        }
+
+        .scroll-arrow {
+            width: 1px;
+            height: 38px;
+            background: linear-gradient(to bottom, rgba(167, 139, 250, .35), transparent);
+            animation: scroll-drop 2.2s ease-in-out infinite
+        }
+
+        @keyframes scroll-drop {
+
+            0%,
+            100% {
+                opacity: .3;
+                transform: translateY(-3px)
+            }
+
+            50% {
+                opacity: .75;
+                transform: translateY(4px)
+            }
+        }
+
+        /* SELECT SECTION */
+        #select-section {
+            position: relative;
+            z-index: 2;
+            padding: 5.5rem 1.2rem 4.5rem;
+            max-width: 800px;
+            margin: 0 auto
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 3.5rem
+        }
+
+        .section-title {
+            font-family: 'Cinzel Decorative', serif;
+            font-size: clamp(1.15rem, 4.2vw, 1.95rem);
+            letter-spacing: .06em;
+            background: linear-gradient(90deg, #c4b5fd, #93c5fd, #c4b5fd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: .7rem;
+        }
+
+        .section-sub {
+            font-size: .76rem;
+            letter-spacing: .18em;
+            color: rgba(196, 181, 253, .38);
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic
+        }
+
+        .group-header {
+            display: flex;
+            align-items: center;
+            gap: .9rem;
+            margin: 2.2rem 0 .9rem
+        }
+
+        .group-pill {
+            padding: .22rem .95rem;
+            border-radius: 999px;
+            font-size: .67rem;
+            letter-spacing: .17em;
+            font-weight: 600;
+            backdrop-filter: blur(8px);
+            border: 1px solid;
+            white-space: nowrap
+        }
+
+        .group-line {
+            flex: 1;
+            height: 1px;
+            opacity: .18
+        }
+
+        /* MBTI CARD WITH IMAGE */
+        .mbti-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: .7rem
+        }
+
+        .mbti-card {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            cursor: pointer;
+            aspect-ratio: 3/4;
+            border: 1px solid rgba(255, 255, 255, .06);
+            transition: transform .3s ease-out, border-color .3s, box-shadow .3s;
+            user-select: none;
+        }
+
+        .mbti-card-bg {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            transition: transform .4s ease-out, filter .4s;
+            filter: brightness(.42) saturate(.75);
+        }
+
+        .mbti-card-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(3, 3, 20, .93) 0%, rgba(3, 3, 20, .52) 45%, rgba(3, 3, 20, .12) 100%);
+        }
+
+        .mbti-card-glow {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transition: opacity .3s;
+            border-radius: 16px
+        }
+
+        .mbti-card-content {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: .65rem .6rem .7rem;
+            pointer-events: none;
+        }
+
+        .mbti-code {
+            font-family: 'Cinzel Decorative', serif;
+            font-size: clamp(.6rem, 1.75vw, .8rem);
+            font-weight: 700;
+            letter-spacing: .03em;
+            line-height: 1;
+            margin-bottom: .26rem
+        }
+
+        .mbti-planet-name {
+            font-size: clamp(.5rem, 1.4vw, .66rem);
+            opacity: .72;
+            line-height: 1.2
+        }
+
+        .mbti-card:hover {
+            transform: translateY(-5px) scale(1.04);
+            border-color: var(--card-c)
+        }
+
+        .mbti-card:hover .mbti-card-bg {
+            filter: brightness(.68) saturate(1.15);
+            transform: scale(1.07)
+        }
+
+        .mbti-card:hover .mbti-card-glow {
+            opacity: 1
+        }
+
+        .mbti-card.active {
+            border-color: var(--card-c);
+            transform: translateY(-4px) scale(1.03)
+        }
+
+        .mbti-card.active .mbti-card-bg {
+            filter: brightness(.72) saturate(1.25)
+        }
+
+        .mbti-card.active .mbti-card-glow {
+            opacity: 1
+        }
+
+        .mbti-card.active::after {
+            content: '✦';
+            position: absolute;
+            top: .5rem;
+            right: .55rem;
+            font-size: .68rem;
+            color: var(--card-c);
+            z-index: 5;
+            text-shadow: 0 0 10px var(--card-c)
+        }
+
+        /* RESULT */
+        #result-section {
+            display: none;
+            position: relative;
+            z-index: 2;
+            padding: 5.5rem 1.5rem 4.5rem;
+            max-width: 640px;
+            margin: 0 auto;
+            text-align: center
+        }
+
+        .planet-theater {
+            position: relative;
+            width: clamp(240px, 60vw, 360px);
+            height: clamp(240px, 60vw, 360px);
+            margin: 0 auto 3rem
+        }
+
+        .theater-orbit {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, .08);
+            transform: translate(-50%, -50%)
+        }
+
+        .theater-orbit.o1 {
+            width: 100%;
+            height: 100%;
+            animation: t-spin 26s linear infinite
+        }
+
+        .theater-orbit.o2 {
+            width: 125%;
+            height: 125%;
+            animation: t-spin 42s linear infinite reverse;
+            border-color: rgba(255, 255, 255, .05)
+        }
+
+        @keyframes t-spin {
+            from {
+                transform: translate(-50%, -50%) rotate(0)
+            }
+
+            to {
+                transform: translate(-50%, -50%) rotate(360deg)
+            }
+        }
+
+        .theater-dot {
+            position: absolute;
+            top: -4px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 50%
+        }
+
+        .planet-frame {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 76%;
+            height: 76%;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, .12);
+            transition: box-shadow .5s;
+        }
+
+        .planet-frame img,
+        .skel {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block
+        }
+
+        .skel {
+            background: linear-gradient(90deg, rgba(255, 255, 255, .04) 25%, rgba(255, 255, 255, .09) 50%, rgba(255, 255, 255, .04) 75%);
+            background-size: 300% 100%;
+            animation: skel-sh 1.4s infinite
+        }
+
+        @keyframes skel-sh {
+            0% {
+                background-position: 300% 0
+            }
+
+            100% {
+                background-position: -300% 0
+            }
+        }
+
+        .planet-halo {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            border-radius: 50%;
+            width: 84%;
+            height: 84%;
+            transform: translate(-50%, -50%);
+            animation: halo-pulse 4s ease-in-out infinite;
+            filter: blur(22px);
+            opacity: .6;
+        }
+
+        @keyframes halo-pulse {
+
+            0%,
+            100% {
+                opacity: .45;
+                transform: translate(-50%, -50%) scale(1)
+            }
+
+            50% {
+                opacity: .85;
+                transform: translate(-50%, -50%) scale(1.07)
+            }
+        }
+
+        .result-name {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: clamp(2rem, 6.5vw, 3.2rem);
+            font-weight: 300;
+            letter-spacing: .04em;
+            margin-bottom: .3rem
+        }
+
+        .result-code {
+            font-size: .76rem;
+            letter-spacing: .38em;
+            opacity: .45;
+            margin-bottom: 2.2rem;
+            font-family: 'Cinzel Decorative', serif
+        }
+
+        .result-desc {
+            font-size: clamp(.85rem, 2.4vw, .96rem);
+            line-height: 2;
+            color: rgba(220, 215, 255, .78);
+            max-width: 500px;
+            margin: 0 auto 2.8rem;
+            padding: 1.7rem 1.9rem;
+            border-radius: 22px;
+            background: var(--glass);
+            border: 1px solid rgba(255, 255, 255, .07);
+            backdrop-filter: blur(16px)
+        }
+
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .7rem;
+            justify-content: center
+        }
+
+        .btn-s {
+            display: inline-flex;
+            align-items: center;
+            gap: .45rem;
+            padding: .68rem 1.55rem;
+            border-radius: 999px;
+            font-family: 'Noto Serif SC', serif;
+            font-size: .82rem;
+            font-weight: 600;
+            letter-spacing: .08em;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, .13);
+            background: rgba(255, 255, 255, .04);
+            color: var(--txt);
+            backdrop-filter: blur(10px);
+            transition: all .3s ease-out
+        }
+
+        .btn-s:hover {
+            border-color: rgba(255, 255, 255, .28);
+            background: rgba(255, 255, 255, .08);
+            transform: translateY(-2px)
+        }
+
+        .btn-s.accent {
+            background: linear-gradient(135deg, rgba(109, 40, 217, .28), rgba(37, 99, 235, .28));
+            border-color: rgba(167, 139, 250, .38)
+        }
+
+        .btn-s.accent:hover {
+            background: linear-gradient(135deg, rgba(109, 40, 217, .48), rgba(37, 99, 235, .48));
+            box-shadow: 0 0 22px rgba(109, 40, 217, .32)
+        }
+
+        /* CP */
+        #cp-section {
+            display: none;
+            position: relative;
+            z-index: 2;
+            padding: 5.5rem 1.5rem 4.5rem;
+            max-width: 720px;
+            margin: 0 auto;
+            text-align: center
+        }
+
+        .cp-sel-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1.2rem;
+            flex-wrap: wrap;
+            margin-bottom: 3rem
+        }
+
+        .cp-sel-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: .4rem
+        }
+
+        .cp-sel-lbl {
+            font-size: .64rem;
+            letter-spacing: .22em;
+            color: rgba(196, 181, 253, .38)
+        }
+
+        .cp-sel {
+            appearance: none;
+            -webkit-appearance: none;
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid rgba(255, 255, 255, .11);
+            border-radius: 14px;
+            color: var(--txt);
+            font-family: 'Noto Serif SC', serif;
+            font-size: .82rem;
+            padding: .65rem 2.2rem .65rem 1rem;
+            cursor: pointer;
+            width: 162px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7' viewBox='0 0 12 7'%3E%3Cpath d='M1 1l5 4.5 5-4.5' stroke='%236b7280' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right .75rem center;
+            backdrop-filter: blur(10px);
+            transition: border-color .3s
+        }
+
+        .cp-sel option {
+            background: #0a0a25
+        }
+
+        .cp-sel:focus {
+            outline: none;
+            border-color: rgba(167, 139, 250, .48)
+        }
+
+        .cp-divider {
+            font-size: 1.5rem;
+            margin-top: .9rem;
+            opacity: .4
+        }
+
+        .cp-img-combined {
+            width: clamp(230px, 65vw, 370px);
+            height: clamp(230px, 65vw, 370px);
+            border-radius: 26px;
+            overflow: hidden;
+            margin: 0 auto 2.2rem;
+            border: 1px solid rgba(255, 255, 255, .07)
+        }
+
+        .cp-img-combined img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block
+        }
+
+        .cp-duo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-bottom: 2.2rem;
+            flex-wrap: wrap
+        }
+
+        .cp-duo-planet {
+            width: clamp(115px, 32vw, 170px);
+            height: clamp(115px, 32vw, 170px);
+            border-radius: 50%;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, .1)
+        }
+
+        .cp-duo-planet img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block
+        }
+
+        .cp-love {
+            font-size: 1.8rem;
+            animation: love-beat 1.8s ease-in-out infinite
+        }
+
+        @keyframes love-beat {
+
+            0%,
+            100% {
+                transform: scale(1)
+            }
+
+            25% {
+                transform: scale(1.25)
+            }
+
+            45% {
+                transform: scale(.92)
+            }
+
+            65% {
+                transform: scale(1.1)
+            }
+        }
+
+        .cp-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: clamp(1.25rem, 4.5vw, 2rem);
+            font-weight: 300;
+            letter-spacing: .04em;
+            background: linear-gradient(90deg, #fcd34d, #f9a8d4, #c4b5fd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1.2rem
+        }
+
+        .cp-desc {
+            font-size: clamp(.82rem, 2.3vw, .94rem);
+            line-height: 2;
+            color: rgba(220, 215, 255, .76);
+            max-width: 520px;
+            margin: 0 auto 2.2rem;
+            padding: 1.55rem 1.8rem;
+            border-radius: 22px;
+            background: var(--glass);
+            border: 1px solid rgba(255, 255, 255, .07);
+            backdrop-filter: blur(16px)
+        }
+
+        /* SHARE CARDS */
+        #share-card,
+        #cp-share-card {
+            position: fixed;
+            left: -9999px;
+            top: 0;
+            width: 750px;
+            height: 1000px;
+            background: #03030e;
+            overflow: hidden;
+            font-family: 'Noto Serif SC', serif
+        }
+
+        .sc-bg {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse 80% 58% at 50% 18%, rgba(88, 28, 220, .2) 0%, transparent 58%), radial-gradient(ellipse 60% 48% at 78% 82%, rgba(16, 100, 180, .13) 0%, transparent 52%), linear-gradient(180deg, #050514 0%, #090920 100%)
+        }
+
+        .sc-content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            padding: 68px 60px 48px;
+            text-align: center
+        }
+
+        .sc-tag {
+            font-size: 11px;
+            letter-spacing: .38em;
+            color: rgba(196, 181, 253, .38);
+            margin-bottom: 42px;
+            font-family: 'Cinzel Decorative', serif
+        }
+
+        .sc-circle {
+            width: 330px;
+            height: 330px;
+            border-radius: 50%;
+            overflow: hidden;
+            margin-bottom: 42px;
+            border: 2px solid rgba(255, 255, 255, .09)
+        }
+
+        .sc-circle img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover
+        }
+
+        .sc-code {
+            font-size: 12px;
+            letter-spacing: .42em;
+            color: rgba(196, 181, 253, .48);
+            margin-bottom: 10px;
+            font-family: 'Cinzel Decorative', serif
+        }
+
+        .sc-name {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 52px;
+            font-weight: 300;
+            letter-spacing: .04em;
+            color: #fff;
+            margin-bottom: 30px
+        }
+
+        .sc-desc {
+            font-size: 15px;
+            line-height: 2;
+            color: rgba(220, 215, 255, .7);
+            max-width: 565px;
+            margin: 0 auto
+        }
+
+        .sc-wm {
+            position: absolute;
+            bottom: 26px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 11px;
+            letter-spacing: .22em;
+            color: rgba(196, 181, 253, .25);
+            font-family: 'Cinzel Decorative', serif
+        }
+
+        /* FOOTER */
+        footer {
+            position: relative;
+            z-index: 2;
+            padding: 3rem 1.5rem 2.2rem;
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, .04)
+        }
+
+        footer p {
+            font-size: .72rem;
+            letter-spacing: .1em;
+            color: rgba(196, 181, 253, .22);
+            margin-bottom: .4rem
+        }
+
+        /* MODAL */
+        #img-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 300;
+            background: rgba(0, 0, 0, .93);
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            padding: 1.5rem;
+            backdrop-filter: blur(12px)
+        }
+
+        #img-modal.show {
+            display: flex
+        }
+
+        #modal-img {
+            max-width: min(85vw, 400px);
+            max-height: 74vh;
+            border-radius: 16px;
+            box-shadow: 0 0 80px rgba(139, 92, 246, .28)
+        }
+
+        #modal-hint {
+            margin-top: 1.2rem;
+            font-size: .78rem;
+            color: rgba(196, 181, 253, .45);
+            letter-spacing: .1em
+        }
+
+        .modal-btn {
+            margin-top: .8rem;
+            padding: .6rem 2rem;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, .14);
+            background: rgba(255, 255, 255, .05);
+            color: var(--txt);
+            font-family: 'Noto Serif SC', serif;
+            font-size: .82rem;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            letter-spacing: .08em;
+            transition: all .3s
+        }
+
+        .modal-btn:hover {
+            background: rgba(255, 255, 255, .1)
+        }
+
+        .modal-btn.dl {
+            border-color: rgba(167, 139, 250, .38);
+            background: rgba(109, 40, 217, .14)
+        }
+
+        .modal-btn.dl:hover {
+            background: rgba(109, 40, 217, .28)
+        }
+
+        /* LOADING */
+        #loading-ov {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 400;
+            background: rgba(3, 3, 14, .86);
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 1rem;
+            backdrop-filter: blur(14px)
+        }
+
+        #loading-ov.show {
+            display: flex
+        }
+
+        .spinner {
+            width: 44px;
+            height: 44px;
+            border: 2.5px solid rgba(167, 139, 250, .14);
+            border-top-color: #a78bfa;
+            border-radius: 50%;
+            animation: spin .75s linear infinite
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        .loading-t {
+            font-size: .77rem;
+            letter-spacing: .18em;
+            color: rgba(196, 181, 253, .45)
+        }
+
+        ::-webkit-scrollbar {
+            width: 3px
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(139, 92, 246, .3);
+            border-radius: 2px
+        }
+    </style>
+</head>
+
+<body>
+
+    <canvas id="canvas-stars"></canvas>
+    <canvas id="canvas-meteors"></canvas>
+    <div class="nebula-layer"></div>
+    <div class="aurora"></div>
+
+    <!-- HERO -->
+    <section id="hero">
+        <p class="hero-eyebrow">✦ MBTI Personality Universe · 十六种人格 ✦</p>
+        <div style="animation:fade-up .9s .1s ease-out both">
+            <h1 class="hero-title">灵魂星球</h1>
+            <span class="hero-title-en">Soul Planet</span>
+        </div>
+        <p class="hero-sub">每种人格，都是一颗独特的星球</p>
+
+        <div class="hero-orrery">
+            <div class="orbit-ring r1">
+                <div class="orbit-dot" style="width:7px;height:7px;background:#a78bfa;box-shadow:0 0 8px #a78bfa"></div>
+            </div>
+            <div class="orbit-ring r2">
+                <div class="orbit-dot" style="width:6px;height:6px;background:#60a5fa;box-shadow:0 0 7px #60a5fa"></div>
+            </div>
+            <div class="orbit-ring r3">
+                <div class="orbit-dot" style="width:5px;height:5px;background:#34d399;box-shadow:0 0 6px #34d399"></div>
+            </div>
+            <div class="planet-core"></div>
+        </div>
+
+        <button class="btn-primary" onclick="smoothTo('select-section')">
+            <span class="ico">✦</span><span>开始探索</span><span class="ico" style="animation-direction:reverse">✦</span>
+        </button>
+        <div class="scroll-hint">
+            <div class="scroll-arrow"></div><span>向下滑动 · 选择你的星球</span>
+        </div>
+    </section>
+
+    <!-- SELECT -->
+    <section id="select-section">
+        <div class="section-header">
+            <h2 class="section-title">✦ 选择你的 MBTI 类型 ✦</h2>
+            <p class="section-sub">Sixteen Personalities · Sixteen Worlds</p>
+        </div>
+        <div class="group-header">
+            <span class="group-pill"
+                style="color:#a78bfa;border-color:rgba(167,139,250,.28);background:rgba(167,139,250,.07)">⬡ 分析型
+                Analyst</span>
+            <div class="group-line" style="background:linear-gradient(90deg,rgba(167,139,250,.28),transparent)"></div>
+        </div>
+        <div class="mbti-grid" id="grid-analyst"></div>
+        <div class="group-header">
+            <span class="group-pill"
+                style="color:#34d399;border-color:rgba(52,211,153,.28);background:rgba(52,211,153,.07)">⬡ 外交型
+                Diplomat</span>
+            <div class="group-line" style="background:linear-gradient(90deg,rgba(52,211,153,.28),transparent)"></div>
+        </div>
+        <div class="mbti-grid" id="grid-diplomat"></div>
+        <div class="group-header">
+            <span class="group-pill"
+                style="color:#60a5fa;border-color:rgba(96,165,250,.28);background:rgba(96,165,250,.07)">⬡ 守卫型
+                Sentinel</span>
+            <div class="group-line" style="background:linear-gradient(90deg,rgba(96,165,250,.28),transparent)"></div>
+        </div>
+        <div class="mbti-grid" id="grid-sentinel"></div>
+        <div class="group-header">
+            <span class="group-pill"
+                style="color:#fbbf24;border-color:rgba(251,191,36,.28);background:rgba(251,191,36,.07)">⬡ 探索型
+                Explorer</span>
+            <div class="group-line" style="background:linear-gradient(90deg,rgba(251,191,36,.28),transparent)"></div>
+        </div>
+        <div class="mbti-grid" id="grid-explorer"></div>
+    </section>
+
+    <!-- RESULT -->
+    <section id="result-section">
+        <h2 class="section-title">✦ 你的灵魂星球 ✦</h2>
+        <p class="section-sub" style="display:block;margin-bottom:3rem">Your Soul Planet Has Been Revealed</p>
+
+        <div class="planet-theater" id="planet-theater">
+            <div class="theater-orbit o1">
+                <div class="theater-dot" id="t-dot1"
+                    style="width:10px;height:10px;top:-5px;background:#a78bfa;box-shadow:0 0 12px #a78bfa"></div>
+            </div>
+            <div class="theater-orbit o2">
+                <div class="theater-dot" id="t-dot2"
+                    style="width:7px;height:7px;top:-3.5px;background:#60a5fa;box-shadow:0 0 9px #60a5fa"></div>
+            </div>
+            <div class="planet-halo" id="planet-halo"></div>
+            <div class="planet-frame" id="planet-frame">
+                <div class="skel"></div>
+            </div>
+        </div>
+
+        <h3 class="result-name" id="result-name">—</h3>
+        <p class="result-code" id="result-code">✦ — ✦</p>
+        <p class="result-desc" id="result-desc"></p>
+        <div class="btn-row">
+            <button class="btn-s accent" onclick="generateShareCard()">◈ 生成分享卡片</button>
+            <button class="btn-s" onclick="showCPSection()">♾ 查看 CP 双星系统</button>
+            <button class="btn-s" onclick="resetSelection()">↺ 重新选择</button>
+        </div>
+    </section>
+
+    <!-- CP -->
+    <section id="cp-section">
+        <h2 class="section-title">♾ 双星系统 Soul CP ♾</h2>
+        <p class="section-sub" style="display:block;margin-bottom:3rem">Binary Star System · 灵魂 CP 匹配</p>
+        <div class="cp-sel-row">
+            <div class="cp-sel-box">
+                <span class="cp-sel-lbl">✦ 我的星球</span>
+                <select class="cp-sel" id="cp-sel-a" onchange="updateCP()"></select>
+            </div>
+            <div class="cp-divider">⟵ 💫 ⟶</div>
+            <div class="cp-sel-box">
+                <span class="cp-sel-lbl">✦ TA 的星球</span>
+                <select class="cp-sel" id="cp-sel-b" onchange="updateCP()"></select>
+            </div>
+        </div>
+        <div id="cp-area"></div>
+        <div class="btn-row" style="margin-top:1.5rem">
+            <button class="btn-s accent" onclick="generateCPCard()">◈ 生成双星卡片</button>
+            <button class="btn-s" onclick="backToResult()">← 返回星球</button>
+        </div>
+    </section>
+
+    <footer>
+        <p>使用 GMI Cloud Inference Engine 模型生成</p>
+        <p>Powered by Soul Planet | Made with AI ✦</p>
+    </footer>
+
+    <!-- SHARE CARDS (hidden) -->
+    <div id="share-card">
+        <div class="sc-bg"></div>
+        <canvas id="sc-stars" style="position:absolute;inset:0"></canvas>
+        <div class="sc-content">
+            <p class="sc-tag">✦ SOUL PLANET · 灵魂星球 ✦</p>
+            <div class="sc-circle" id="sc-circle"><img id="sc-img" src="" alt="" crossorigin="anonymous"></div>
+            <p class="sc-code" id="sc-code"></p>
+            <h2 class="sc-name" id="sc-name"></h2>
+            <p class="sc-desc" id="sc-desc"></p>
+        </div>
+        <p class="sc-wm">SOUL PLANET · AI GENERATED · GMI CLOUD</p>
+    </div>
+
+    <div id="cp-share-card">
+        <div class="sc-bg"></div>
+        <div class="sc-content">
+            <p class="sc-tag">✦ SOUL PLANET · 双星系统 ✦</p>
+            <div id="cp-sc-img-area" style="margin-bottom:32px"></div>
+            <h2 class="sc-name" id="cp-sc-name" style="font-size:36px;margin-bottom:20px"></h2>
+            <p class="sc-desc" id="cp-sc-desc"></p>
+        </div>
+        <p class="sc-wm">SOUL PLANET · AI GENERATED · GMI CLOUD</p>
+    </div>
+
+    <!-- MODAL -->
+    <div id="img-modal">
+        <img id="modal-img" src="" alt="">
+        <p id="modal-hint">长按图片保存到相册 · Long-press to save</p>
+        <a id="modal-dl" class="modal-btn dl" download="soul-planet.png">⬇ 下载图片</a>
+        <button class="modal-btn" onclick="document.getElementById('img-modal').classList.remove('show')">关闭</button>
+    </div>
+
+    <div id="loading-ov">
+        <div class="spinner"></div>
+        <p class="loading-t">正在生成分享卡片...</p>
+    </div>
+
+    <script>
+        /* DATA */
+        const IB = 'https://raw.githubusercontent.com/TickHaiJun/soul-planet/main';
+        const MD = {
+            INTJ: { name: '寒晶星', img: `${IB}/images/INTJ.jpg`, group: '分析型', color: '#a78bfa', desc: '独立战略家，以冷静的逻辑构建宏伟蓝图。你的内心是一座精密的水晶宫殿，每一个决策都经过深思熟虑。你不需要众人的掌声，因为你知道自己在下一盘很大的棋。' },
+            INTP: { name: '星云迷宫', img: `${IB}/images/INTP.jpg`, group: '分析型', color: '#a78bfa', desc: '思维探索者，在无尽的知识迷宫中寻找真理。你的大脑是一个永不停歇的宇宙，每一个问题都能引发一场思维风暴。别人觉得无聊的细节，在你眼中是解开世界奥秘的钥匙。' },
+            ENTJ: { name: '熔岩帝星', img: `${IB}/images/ENTJ.jpg`, group: '分析型', color: '#a78bfa', desc: '天生领袖，以不可阻挡的意志力征服一切。你的血液里流淌着岩浆般的热情，每一步都走得铿锵有力。在你面前，没有攻不下的城池，只有还没制定的计划。' },
+            ENTP: { name: '万花棱镜', img: `${IB}/images/ENTP.jpg`, group: '分析型', color: '#a78bfa', desc: '创意辩手，每个角度都能折射出全新的想法。你是思想的魔术师，擅长在不可能中找到可能。当别人说"不行"的时候，你已经想出了三种替代方案。' },
+            INFJ: { name: '月海梦珠', img: `${IB}/images/INFJ.jpg`, group: '外交型', color: '#34d399', desc: '神秘洞察者，在深邃海洋中守护着古老的智慧。你总能看穿表象直达本质，感知他人未说出口的情绪。你是最稀有的灵魂，安静地改变着你触及的每一个世界。' },
+            INFP: { name: '极光花园', img: `${IB}/images/INFP.jpg`, group: '外交型', color: '#34d399', desc: '理想主义诗人，用想象力编织最温柔的世界。你的内心是一座永远盛开的花园，即使在最寒冷的夜晚也有极光为你起舞。你相信美好，所以美好总会发生。' },
+            ENFJ: { name: '暖阳之心', img: `${IB}/images/ENFJ.jpg`, group: '外交型', color: '#34d399', desc: '天生引路人，用温暖的光芒连接每一颗心。你像太阳一样照亮身边的人，总能激发他人最好的一面。你不只是在生活，你在创造一个更温暖的宇宙。' },
+            ENFP: { name: '彩虹气泡', img: `${IB}/images/ENFP.jpg`, group: '外交型', color: '#34d399', desc: '热情冒险家，带着无限可能在宇宙中自由翱翔。你的存在就像一场永不落幕的烟花，点亮每个你经过的角落。生活在你眼中，永远充满了令人兴奋的新篇章。' },
+            ISTJ: { name: '磐石方城', img: `${IB}/images/ISTJ.png`, group: '守卫型', color: '#60a5fa', desc: '可靠守护者，用秩序和责任筑起坚不可摧的堡垒。你是团队中最稳固的基石，当世界摇晃时，所有人都知道可以依靠你。你的承诺，比钻石还要坚硬。' },
+            ISFJ: { name: '翡翠暖巢', img: `${IB}/images/ISFJ.png`, group: '守卫型', color: '#60a5fa', desc: '温柔守护者，用细腻的关怀营造最温暖的家。你记得每个人的喜好，用不动声色的方式守护着爱的人。你的温柔是这个喧嚣宇宙中最珍贵的避风港。' },
+            ESTJ: { name: '钢铁堡垒', img: `${IB}/images/ESTJ.png`, group: '守卫型', color: '#60a5fa', desc: '效率指挥官，让一切在精密运转中走向完美。你是行动力的化身，说到做到从不含糊。在你的指挥下，再混乱的局面也能变得井井有条。' },
+            ESFJ: { name: '珊瑚乐园', img: `${IB}/images/ESFJ.png`, group: '守卫型', color: '#60a5fa', desc: '社交暖阳，在缤纷的世界里让每个人都感到被爱。你天生懂得如何让气氛变得温馨，你的笑容是最好的治愈系良药。有你在的地方，就有家的感觉。' },
+            ISTP: { name: '机械暗星', img: `${IB}/images/ISTP.png`, group: '探索型', color: '#fbbf24', desc: '冷静工匠，在拆解和重组中掌握万物的本质。你沉默寡言但内心世界丰富如星辰，用双手创造的东西比言语更有说服力。你是最酷的实用主义者。' },
+            ISFP: { name: '水彩浮岛', img: `${IB}/images/ISFP.png`, group: '探索型', color: '#fbbf24', desc: '自由艺术家，用色彩和感受描绘独一无二的风景。你活在当下的每一个瞬间，用独特的审美让平凡变得不平凡。你的灵魂，是一幅永远画不完的水彩。' },
+            ESTP: { name: '火焰竞技', img: `${IB}/images/ESTP.png`, group: '探索型', color: '#fbbf24', desc: '极限行动派，在速度与激情中点燃每一刻。你是天生的冒险家，别人的终点是你的起跑线。在你的字典里没有"不可能"，只有"还没试过"。' },
+            ESFP: { name: '霓虹派对', img: `${IB}/images/ESFP.png`, group: '探索型', color: '#fbbf24', desc: '快乐制造机，把每一天都变成最精彩的派对。你是人群中最闪亮的星，自带聚光灯效果。和你在一起，连呼吸都是快乐的节拍。' },
+        };
+        const CPD = {
+            'INTJ-ENFP': { img: `${IB}/cp/INTJ-ENFP.png`, title: '冰晶与彩虹的碰撞', desc: '理性与浪漫的完美互补，寒晶的棱角在气泡中折射出最温柔的光。一个用逻辑构建世界，一个用热情点亮宇宙，当两颗星球相遇，便是最美的二元星系。' },
+            'INFJ-ENTP': { img: `${IB}/cp/INFJ-ENTP.png`, title: '深海与棱镜的交融', desc: '直觉与创意的灵魂共振，在思想的海洋里折射出无限可能。一个洞察本质，一个挑战一切，当深海的宁静遇上棱镜的光芒，思维的火花永不熄灭。' },
+            'INFP-ENTJ': { img: `${IB}/cp/INFP-ENTJ.png`, title: '极光与熔岩的纠缠', desc: '温柔与力量的极致反差，花园中的极光映照着帝星的野心。一个用理想治愈世界，一个用行动改变世界，这对CP的张力足以撼动整个星系。' },
+            'ENFJ-ISTP': { img: `${IB}/cp/ENFJ-ISTP.png`, title: '暖阳与暗星的引力', desc: '温暖与冷酷的致命吸引，金色脉络连接着机械心脏。一个用光芒温暖人心，一个在暗处默默守护，这份反差萌才是真正的灵魂吸引。' },
+            'ISTJ-ESFP': { img: `${IB}/cp/ISTJ-ESFP.png`, title: '磐石与霓虹的共舞', desc: '秩序与混乱的奇妙平衡，方城的稳重包容着派对的绚烂。一个是安全感的代名词，一个是快乐的源泉，在一起就是最佳搭档。' },
+            'INTP-ESFJ': { img: `${IB}/cp/INTP-ESFJ.png`, title: '星云与珊瑚的共生', desc: '思考与关怀的相互滋养，迷宫的深邃邂逅乐园的温暖。一个在思维的宇宙中遨游，一个用爱把宇宙变成家，彼此给予对方最缺少的那份能量。' },
+        };
+
+        /* STARFIELD */
+        (function () {
+            const c = document.getElementById('canvas-stars'), ctx = c.getContext('2d');
+            let W, H, S = [];
+            function resize() { W = c.width = window.innerWidth; H = c.height = window.innerHeight }
+            function make() { S = []; for (let i = 0; i < 340; i++)S.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.65 + .14, op: Math.random() * .62 + .1, sp: Math.random() * .018 + .004, ph: Math.random() * Math.PI * 2 }) }
+            function draw(t) { ctx.clearRect(0, 0, W, H); S.forEach(s => { const o = s.op * (0.52 + 0.48 * Math.sin(t * .001 * s.sp * 28 + s.ph)); ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fillStyle = `rgba(218,208,255,${o})`; ctx.fill() }); requestAnimationFrame(draw) }
+            resize(); make(); requestAnimationFrame(draw); window.addEventListener('resize', () => { resize(); make() });
+        })();
+
+        /* METEORS */
+        (function () {
+            const c = document.getElementById('canvas-meteors'), ctx = c.getContext('2d');
+            let W, H;
+            function resize() { W = c.width = window.innerWidth; H = c.height = window.innerHeight }
+            resize(); window.addEventListener('resize', resize);
+            const M = [];
+            function spawn() {
+                const ang = Math.PI / 6 + Math.random() * Math.PI / 7;
+                const spd = 7 + Math.random() * 11;
+                const len = 90 + Math.random() * 200;
+                M.push({ x: Math.random() * W * 1.5 - W * .25, y: Math.random() * H * .42 - 60, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, len, thick: .7 + Math.random() * 1.3, life: len / spd, age: 0 });
+            }
+            function sched() { setTimeout(() => { spawn(); if (Math.random() > .55) spawn(); sched() }, 900 + Math.random() * 3200) }
+            sched(); setTimeout(() => { spawn(); spawn(); setTimeout(spawn, 400) }, 500);
+            function draw() {
+                ctx.clearRect(0, 0, W, H);
+                for (let i = M.length - 1; i >= 0; i--) {
+                    const m = M[i]; m.age++; m.x += m.vx; m.y += m.vy;
+                    const p = m.age / m.life; if (p > 1) { M.splice(i, 1); continue }
+                    const al = p < .15 ? p / .15 : p > .68 ? (1 - p) / .32 : 1;
+                    const tx = m.x - m.vx * (m.len / m.thick / 4.8), ty = m.y - m.vy * (m.len / m.thick / 4.8);
+                    const g = ctx.createLinearGradient(tx, ty, m.x, m.y);
+                    g.addColorStop(0, 'rgba(220,210,255,0)'); g.addColorStop(.65, `rgba(220,210,255,${al * .48})`); g.addColorStop(1, `rgba(230,220,255,${al * .88})`);
+                    ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(m.x, m.y); ctx.strokeStyle = g; ctx.lineWidth = m.thick; ctx.lineCap = 'round'; ctx.stroke();
+                    const rg = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, m.thick * 3.5);
+                    rg.addColorStop(0, `rgba(242,238,255,${al * .85})`); rg.addColorStop(1, 'rgba(242,238,255,0)');
+                    ctx.beginPath(); ctx.arc(m.x, m.y, m.thick * 3.5, 0, Math.PI * 2); ctx.fillStyle = rg; ctx.fill();
+                }
+                requestAnimationFrame(draw);
+            }
+            draw();
+        })();
+
+        /* GRIDS */
+        const GROUPS = { '分析型': ['INTJ', 'INTP', 'ENTJ', 'ENTP'], '外交型': ['INFJ', 'INFP', 'ENFJ', 'ENFP'], '守卫型': ['ISTJ', 'ISFJ', 'ESTJ', 'ESFJ'], '探索型': ['ISTP', 'ISFP', 'ESTP', 'ESFP'] };
+        const GIDS = { '分析型': 'grid-analyst', '外交型': 'grid-diplomat', '守卫型': 'grid-sentinel', '探索型': 'grid-explorer' };
+        let sel = null;
+        Object.entries(GROUPS).forEach(([g, codes]) => {
+            const grid = document.getElementById(GIDS[g]);
+            codes.forEach(code => {
+                const d = MD[code];
+                const card = document.createElement('div');
+                card.className = 'mbti-card'; card.id = `card-${code}`;
+                card.style.cssText = `--card-c:${d.color}`;
+                card.innerHTML = `
+      <div class="mbti-card-bg" style="background-image:url('${d.img}')"></div>
+      <div class="mbti-card-overlay"></div>
+      <div class="mbti-card-glow" style="box-shadow:inset 0 0 28px ${d.color}3a,0 0 18px ${d.color}2a;background:linear-gradient(to top,${d.color}1f,transparent)"></div>
+      <div class="mbti-card-content">
+        <div class="mbti-code" style="color:${d.color};text-shadow:0 0 14px ${d.color}80">${code}</div>
+        <div class="mbti-planet-name">${d.name}</div>
+      </div>`;
+                card.addEventListener('click', () => pickMBTI(code));
+                grid.appendChild(card);
+            });
+        });
+
+        /* LOGIC */
+        function smoothTo(id) { document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' }) }
+        function pickMBTI(code) {
+            if (sel) document.getElementById(`card-${sel}`)?.classList.remove('active');
+            sel = code; document.getElementById(`card-${code}`).classList.add('active');
+            showResult(code);
+            setTimeout(() => document.getElementById('result-section').scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+        }
+        function showResult(code) {
+            const d = MD[code], rs = document.getElementById('result-section');
+            rs.style.display = 'block';
+            document.getElementById('result-name').textContent = d.name;
+            document.getElementById('result-name').style.color = d.color;
+            document.getElementById('result-code').textContent = `✦ ${code} ✦`;
+            document.getElementById('result-desc').textContent = d.desc;
+            const dot = document.getElementById('t-dot1');
+            dot.style.cssText = `width:10px;height:10px;top:-5px;left:50%;transform:translateX(-50%);border-radius:50%;background:${d.color};box-shadow:0 0 14px ${d.color}`;
+            document.getElementById('planet-halo').style.background = d.color;
+            const frame = document.getElementById('planet-frame');
+            frame.innerHTML = '<div class="skel"></div>';
+            frame.style.boxShadow = `0 0 48px ${d.color}4a,0 0 96px ${d.color}20`;
+            const img = new Image(); img.crossOrigin = 'anonymous';
+            img.onload = () => { frame.innerHTML = ''; img.style = 'width:100%;height:100%;object-fit:cover;display:block'; frame.appendChild(img) };
+            img.onerror = () => { frame.innerHTML = `<div style="width:100%;height:100%;background:radial-gradient(circle at 35% 35%,${d.color}2e,#06061a 70%);display:flex;align-items:center;justify-content:center;font-size:3.5rem">✦</div>` };
+            img.src = d.img;
+        }
+        function resetSelection() {
+            if (sel) { document.getElementById(`card-${sel}`)?.classList.remove('active'); sel = null }
+            document.getElementById('result-section').style.display = 'none';
+            document.getElementById('cp-section').style.display = 'none';
+            smoothTo('select-section');
+        }
+        function buildCPSelects() {
+            const codes = Object.keys(MD);
+            ['cp-sel-a', 'cp-sel-b'].forEach(id => {
+                const s = document.getElementById(id); s.innerHTML = '';
+                codes.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = `${c} · ${MD[c].name}`; s.appendChild(o) });
+            });
+        }
+        function showCPSection() {
+            buildCPSelects();
+            const sa = document.getElementById('cp-sel-a'), sb = document.getElementById('cp-sel-b');
+            if (sel) sa.value = sel;
+            const codes = Object.keys(MD); sb.value = codes.find(c => c !== sa.value) || codes[1];
+            document.getElementById('cp-section').style.display = 'block';
+            setTimeout(() => document.getElementById('cp-section').scrollIntoView({ behavior: 'smooth' }), 60);
+            updateCP();
+        }
+        function backToResult() { document.getElementById('cp-section').style.display = 'none'; smoothTo('result-section') }
+        function findCP(a, b) { return CPD[`${a}-${b}`] || CPD[`${b}-${a}`] || null }
+        function updateCP() {
+            const a = document.getElementById('cp-sel-a').value, b = document.getElementById('cp-sel-b').value;
+            const area = document.getElementById('cp-area'), cp = findCP(a, b), da = MD[a], db = MD[b];
+            if (cp) {
+                area.innerHTML = `<div class="cp-img-combined"><img src="${cp.img}" alt="${cp.title}" crossorigin="anonymous" onerror="this.parentElement.innerHTML='<div style=\\'width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:4rem\\'>💫</div>'"></div><h3 class="cp-title">${cp.title}</h3><p class="cp-desc">${cp.desc}</p>`;
+            } else {
+                area.innerHTML = `<div class="cp-duo"><div><div class="cp-duo-planet" style="box-shadow:0 0 32px ${da.color}50;border-color:${da.color}40"><img src="${da.img}" alt="${a}" crossorigin="anonymous" onerror="this.parentElement.style.background='${da.color}1a';this.remove()"></div><p style="text-align:center;font-size:.67rem;margin-top:.5rem;color:${da.color};letter-spacing:.12em">${a} ${da.name}</p></div><div class="cp-love">💫</div><div><div class="cp-duo-planet" style="box-shadow:0 0 32px ${db.color}50;border-color:${db.color}40"><img src="${db.img}" alt="${b}" crossorigin="anonymous" onerror="this.parentElement.style.background='${db.color}1a';this.remove()"></div><p style="text-align:center;font-size:.67rem;margin-top:.5rem;color:${db.color};letter-spacing:.12em">${b} ${db.name}</p></div></div><h3 class="cp-title">${da.name} × ${db.name}</h3><p class="cp-desc">${da.name}与${db.name}的奇异引力，两颗截然不同的星球因彼此的独特而相互吸引。宇宙中没有完全相同的轨道，但当两颗星球相遇，便会谱写属于彼此的星系故事。</p>`;
+            }
+        }
+
+        /* SHARE */
+        function drawScStars(cid, w, h) {
+            const c = document.getElementById(cid); if (!c) return; c.width = w; c.height = h;
+            const ctx = c.getContext('2d');
+            for (let i = 0; i < 240; i++) { ctx.beginPath(); ctx.arc(Math.random() * w, Math.random() * h, Math.random() * 1.6 + .18, 0, Math.PI * 2); ctx.fillStyle = `rgba(210,200,255,${Math.random() * .52 + .08})`; ctx.fill() }
+        }
+        function generateShareCard() {
+            if (!sel) return;
+            const d = MD[sel];
+            document.getElementById('sc-code').textContent = sel;
+            document.getElementById('sc-name').textContent = d.name;
+            document.getElementById('sc-desc').textContent = d.desc;
+            const circ = document.getElementById('sc-circle');
+            circ.style.boxShadow = `0 0 65px ${d.color}70,0 0 130px ${d.color}30`;
+            circ.style.borderColor = d.color + '40';
+            const si = document.getElementById('sc-img'); si.src = d.img;
+            drawScStars('sc-stars', 750, 1000);
+            const go = () => captureCard('share-card', `soul-planet-${sel}`);
+            if (si.complete) go(); else { si.onload = go; si.onerror = go }
+        }
+        function generateCPCard() {
+            const a = document.getElementById('cp-sel-a').value, b = document.getElementById('cp-sel-b').value;
+            const cp = findCP(a, b), da = MD[a], db = MD[b];
+            if (cp) {
+                document.getElementById('cp-sc-name').textContent = cp.title;
+                document.getElementById('cp-sc-desc').textContent = cp.desc;
+                document.getElementById('cp-sc-img-area').innerHTML = `<div style="width:320px;height:320px;border-radius:22px;overflow:hidden;margin:0 auto;border:1px solid rgba(255,255,255,.09)"><img src="${cp.img}" style="width:100%;height:100%;object-fit:cover" crossorigin="anonymous"></div>`;
+            } else {
+                document.getElementById('cp-sc-name').textContent = `${da.name} × ${db.name}`;
+                document.getElementById('cp-sc-desc').textContent = `${da.name}与${db.name}的奇异引力，两颗截然不同的星球因彼此的独特而相互吸引。宇宙中没有完全相同的轨道，但当两颗星球相遇，便会谱写属于彼此的星系故事。`;
+                document.getElementById('cp-sc-img-area').innerHTML = `<div style="display:flex;gap:28px;justify-content:center;align-items:center"><div style="width:192px;height:192px;border-radius:50%;overflow:hidden;border:2px solid ${da.color}50;box-shadow:0 0 42px ${da.color}40"><img src="${da.img}" style="width:100%;height:100%;object-fit:cover" crossorigin="anonymous"></div><div style="font-size:2.2rem">💫</div><div style="width:192px;height:192px;border-radius:50%;overflow:hidden;border:2px solid ${db.color}50;box-shadow:0 0 42px ${db.color}40"><img src="${db.img}" style="width:100%;height:100%;object-fit:cover" crossorigin="anonymous"></div></div>`;
+            }
+            setTimeout(() => captureCard('cp-share-card', `soul-planet-cp-${a}-${b}`), 350);
+        }
+        function captureCard(id, fname) {
+            const ov = document.getElementById('loading-ov'); ov.classList.add('show');
+            const el = document.getElementById(id);
+            setTimeout(() => {
+                html2canvas(el, { scale: 1, useCORS: true, allowTaint: true, backgroundColor: '#03030e', logging: false, width: 750, height: 1000 })
+                    .then(canvas => {
+                        ov.classList.remove('show');
+                        const url = canvas.toDataURL('image/png');
+                        document.getElementById('modal-img').src = url;
+                        const dl = document.getElementById('modal-dl'); dl.href = url; dl.download = (fname || 'soul-planet') + '.png';
+                        document.getElementById('img-modal').classList.add('show');
+                    }).catch(e => { ov.classList.remove('show'); console.error(e); alert('生成失败，请重试') });
+            }, 120);
+        }
+
+  
+        document.getElementById('img-modal').addEventListener('click', function (e) { if (e.target === this) this.classList.remove('show') });
+    </script>
+</body>
+
+</html>
